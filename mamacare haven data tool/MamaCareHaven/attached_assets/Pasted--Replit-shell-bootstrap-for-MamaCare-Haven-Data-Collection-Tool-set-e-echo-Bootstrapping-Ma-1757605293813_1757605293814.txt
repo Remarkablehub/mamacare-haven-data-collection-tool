@@ -1,0 +1,330 @@
+# Replit / shell bootstrap for MamaCare Haven Data Collection Tool
+set -e
+
+echo "Bootstrapping MamaCare Data Collector (React + Vite + Supabase)..."
+
+# create project
+mkdir -p mamacare-collector
+cd mamacare-collector
+
+# package.json
+cat > package.json <<'PKG'
+{
+  "name": "mamacare-collector",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0",
+    "localforage": "^1.10.0",
+    "jspdf": "^2.5.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hook-form": "^7.45.0",
+    "idb-keyval": "^6.2.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "@vitejs/plugin-react": "^4.0.0"
+  }
+}
+PKG
+
+# vite config
+cat > vite.config.js <<'VITE'
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+export default defineConfig({
+  plugins: [react()],
+})
+VITE
+
+# index.html
+mkdir -p public src
+cat > index.html <<'HTML'
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MamaCare Field Collector</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+HTML
+
+# src/main.jsx
+cat > src/main.jsx <<'JS'
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./styles.css";
+createRoot(document.getElementById("root")).render(<App />);
+JS
+
+# src/styles.css (basic)
+cat > src/styles.css <<'CSS'
+:root{--pink:#f7c6d1;--white:#fff;--muted:#6b7280}
+body{font-family:Inter,system-ui,Arial;background:#fff;margin:0;color:#111}
+.header{background:linear-gradient(90deg,var(--pink),#ffeef4);padding:16px;text-align:center}
+.container{max-width:960px;margin:20px auto;padding:16px}
+.card{border:1px solid #eee;padding:16px;border-radius:8px;margin-bottom:12px}
+.button{background:#d63384;color:#fff;padding:10px 12px;border-radius:6px;border:none;cursor:pointer}
+.small{font-size:0.9rem;color:var(--muted)}
+label{display:block;margin:8px 0 4px}
+input,textarea,select{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px}
+img.preview{max-width:100%;height:auto;border-radius:6px;margin-top:8px}
+CSS
+
+# src/config.example.js
+cat > src/config.example.js <<'CFG'
+/*
+  COPY THIS FILE to src/config.js and fill values from your Supabase project
+  SUPABASE_URL and SUPABASE_ANON_KEY are required.
+*/
+export const SUPABASE_URL = "https://YOUR-SUPABASE-URL.supabase.co"
+export const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLIC_ANON_KEY"
+CFG
+
+# src/lib/supabaseClient.js
+cat > src/lib/supabaseClient.js <<'SUP'
+import { createClient } from '@supabase/supabase-js'
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config'
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+SUP
+
+# src/lib/offline.js
+cat > src/lib/offline.js <<'OFF'
+import localforage from 'localforage';
+localforage.config({ name: 'mamacare-collector' });
+export const LOCAL_QUEUE_KEY = 'mamacare_queue';
+export async function saveOffline(submission){
+  const q = (await localforage.getItem(LOCAL_QUEUE_KEY)) || [];
+  q.push(submission);
+  await localforage.setItem(LOCAL_QUEUE_KEY, q);
+}
+export async function getQueue(){ return (await localforage.getItem(LOCAL_QUEUE_KEY)) || []; }
+export async function clearQueue(){ await localforage.removeItem(LOCAL_QUEUE_KEY); }
+OFF
+
+# src/App.jsx (main UI + basic logic)
+cat > src/App.jsx <<'APP'
+import React, {useState, useEffect} from 'react';
+import { supabase } from './lib/supabaseClient';
+import { saveOffline, getQueue, clearQueue } from './lib/offline';
+import { jsPDF } from "jspdf";
+
+const initial = {
+  facility_name:'', facility_type:'', facility_address:'', contact_name:'', contact_phone:'', services:[], patients_monthly:'', agree_partner:'no'
+};
+
+// Questionnaire fields (you can expand)
+const SERVICE_CHOICES = [
+  'Prenatal Care','Postpartum Care','Emergency Maternal Care','Surgery / OB Procedures',
+  'Family Planning / SRH','Disease Diagnosis & Treatment','Counselling / Mental Health Support','Other'
+];
+
+export default function App(){
+  const [form,setForm] = useState(initial);
+  const [photo, setPhoto] = useState(null);
+  const [gps, setGps] = useState(null);
+  const [status, setStatus] = useState('');
+  const [online, setOnline] = useState(navigator.onLine);
+
+  useEffect(()=>{
+    const onLine = ()=> setOnline(true);
+    const offLine = ()=> setOnline(false);
+    window.addEventListener('online', onLine);
+    window.addEventListener('offline', offLine);
+    // try syncing queue when online
+    if(online) syncQueue();
+    return ()=>{ window.removeEventListener('online',onLine); window.removeEventListener('offline',offLine); }
+  },[online]);
+
+  async function captureGPS(){
+    if(!navigator.geolocation){ alert('GPS not supported'); return; }
+    navigator.geolocation.getCurrentPosition(p=>{
+      setGps({lat:p.coords.latitude,lon:p.coords.longitude});
+    },e=>alert('Unable to capture GPS: '+e.message));
+  }
+
+  function updateField(k,v){ setForm({...form,[k]:v}); }
+
+  async function handlePhoto(e){
+    const file = e.target.files[0];
+    if(file) setPhoto(file);
+  }
+
+  async function submit(){
+    setStatus('Saving...');
+    const payload = {
+      ...form, gps, created_at: new Date().toISOString()
+    };
+    // if offline save to local
+    if(!navigator.onLine){
+      // store photo as base64 optional - keep minimal: store metadata and photo name; sync uploads when online
+      await saveOffline({payload, photo: photo ? {name:photo.name, type:photo.type, blob: null} : null});
+      setStatus('Saved offline. Will sync when online.');
+      setForm(initial); setPhoto(null); setGps(null);
+      return;
+    }
+    try{
+      // 1) upload photo if any
+      let photoUrl = null;
+      if(photo){
+        const fileExt = photo.name.split('.').pop();
+        const fileName = `facility_photos/${Date.now()}.${fileExt}`;
+        const { data, error } = await supabase.storage.from('mamacare-photos').upload(fileName, photo);
+        if(error) throw error;
+        const { publicURL } = supabase.storage.from('mamacare-photos').getPublicUrl(fileName);
+        photoUrl = publicURL;
+      }
+      // 2) insert row
+      const { data, error } = await supabase.from('facility_submissions').insert([{
+        facility_name:payload.facility_name,
+        facility_type:payload.facility_type,
+        facility_address:payload.facility_address,
+        contact_name:payload.contact_name,
+        contact_phone:payload.contact_phone,
+        services:payload.services,
+        patients_monthly:payload.patients_monthly,
+        gps:payload.gps,
+        photo_url:photoUrl,
+        agree_partner:payload.agree_partner,
+        created_at:payload.created_at
+      }]);
+      if(error) throw error;
+      setStatus('Saved online.');
+      // generate PDF for local copy
+      generatePDF({ ...payload, photoUrl });
+      setForm(initial); setPhoto(null); setGps(null);
+    }catch(err){
+      console.error(err);
+      setStatus('Error saving: '+err.message);
+    }
+  }
+
+  async function syncQueue(){
+    setStatus('Syncing queue...');
+    const q = await getQueue();
+    if(q.length===0){ setStatus('No offline items.'); return; }
+    for(const item of q){
+      // only minimal sync example: insert payload, skip photo upload here (you can implement uploading)
+      try{
+        await supabase.from('facility_submissions').insert([{
+          facility_name:item.payload.facility_name,
+          facility_type:item.payload.facility_type,
+          facility_address:item.payload.facility_address,
+          contact_name:item.payload.contact_name,
+          contact_phone:item.payload.contact_phone,
+          services:item.payload.services,
+          patients_monthly:item.payload.patients_monthly,
+          gps:item.payload.gps,
+          agree_partner:item.payload.agree_partner,
+          created_at:item.payload.created_at
+        }]);
+      }catch(e){ console.error('sync err',e); }
+    }
+    await clearQueue();
+    setStatus('Queue synced.');
+  }
+
+  function generatePDF(record){
+    const doc = new jsPDF();
+    doc.setFontSize(16); doc.text('MamaCare Haven - Facility Record',14,18);
+    doc.setFontSize(11);
+    doc.text(`Facility: ${record.facility_name||''}`,14,30);
+    doc.text(`Type: ${record.facility_type||''}`,14,38);
+    doc.text(`Address: ${record.facility_address||''}`,14,46);
+    doc.text(`Contact: ${record.contact_name||''} ${record.contact_phone||''}`,14,54);
+    if(record.gps) doc.text(`GPS: ${record.gps.lat}, ${record.gps.lon}`,14,62);
+    doc.text(`Services: ${ (record.services||[]).join(', ')}`,14,70);
+    doc.text(`Saved: ${new Date().toLocaleString()}`,14,78);
+    doc.save(`mamacare_${Date.now()}.pdf`);
+  }
+
+  return <div>
+    <div className="header"><h2>MamaCare Haven – Field Collector</h2></div>
+    <div className="container">
+      <div className="card">
+        <div className="small">Status: {status} | Network: {online? 'Online':'Offline'}</div>
+        <label>Facility Name</label>
+        <input value={form.facility_name} onChange={e=>updateField('facility_name',e.target.value)} />
+        <label>Facility Type</label>
+        <select value={form.facility_type} onChange={e=>updateField('facility_type',e.target.value)}>
+          <option value="">Select type</option>
+          <option>OB/GYN Specialist</option><option>Clinic</option><option>Hospital</option><option>Maternity Center</option><option>Other</option>
+        </select>
+        <label>Address</label>
+        <input value={form.facility_address} onChange={e=>updateField('facility_address',e.target.value)} />
+        <label>Contact Person</label>
+        <input value={form.contact_name} onChange={e=>updateField('contact_name',e.target.value)} />
+        <label>Contact Phone</label>
+        <input value={form.contact_phone} onChange={e=>updateField('contact_phone',e.target.value)} />
+        <label>Services (comma separated)</label>
+        <input value={form.services} onChange={e=>updateField('services', e.target.value.split(',').map(s=>s.trim()))} placeholder="Prenatal Care, Postpartum Care" />
+        <label>Patients monthly (approx)</label>
+        <input value={form.patients_monthly} onChange={e=>updateField('patients_monthly',e.target.value)} />
+        <label>Agree to partnership?</label>
+        <select value={form.agree_partner} onChange={e=>updateField('agree_partner',e.target.value)}>
+          <option value="no">No</option><option value="yes">Yes</option><option value="maybe">Maybe</option>
+        </select>
+        <label>Capture GPS</label>
+        <div><button className="button" onClick={captureGPS}>Capture GPS</button>{gps && <span style={{marginLeft:10}} className="small"> {gps.lat}, {gps.lon}</span>}</div>
+        <label>Photo (facility)</label>
+        <input type="file" accept="image/*" onChange={handlePhoto} />
+        {photo && <img alt="preview" className="preview" src={URL.createObjectURL(photo)} />}
+        <div style={{marginTop:12}}>
+          <button className="button" onClick={submit}>Save</button>
+          <button className="button" style={{marginLeft:8,background:'#444'}} onClick={syncQueue}>Sync Queue</button>
+        </div>
+      </div>
+      <div className="card small">
+        <strong>Guide for students:</strong>
+        <ul>
+          <li>Fill fields, capture GPS and take photos (avoid patient faces).</li>
+          <li>If no network, records will save locally and sync when online.</li>
+          <li>Each submission produces a local PDF copy.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+}
+APP
+
+# create SQL schema for Supabase
+cat > supabase_schema.sql <<'SQL'
+-- Run this in Supabase SQL Editor to create table & storage bucket
+create table if not exists facility_submissions (
+  id bigint generated by default as identity primary key,
+  facility_name text,
+  facility_type text,
+  facility_address text,
+  contact_name text,
+  contact_phone text,
+  services text[],
+  patients_monthly int,
+  gps jsonb,
+  photo_url text,
+  agree_partner text,
+  created_at timestamptz default now()
+);
+
+-- create storage bucket (run in Supabase dashboard > Storage)
+-- bucket name: mamacare-photos
+SQL
+
+echo "Bootstrap complete. Files created in $(pwd)."
+echo ""
+echo "NEXT STEPS:"
+echo "1) Copy src/config.example.js -> src/config.js and fill SUPABASE_URL & SUPABASE_ANON_KEY from your Supabase project."
+echo "2) In Supabase SQL Editor run supabase_schema.sql to create table."
+echo "3) In Supabase Storage create a public bucket called 'mamacare-photos'."
+echo "4) npm install && npm run dev"

@@ -1,0 +1,234 @@
+MamaCare Haven — Field Data Collector
+
+Full explanation, purpose, questionnaire, and technical summary
+
+Below is a single, shareable document you can use with your team, students, partners or investors. It explains what the tool is, why we’re building it, how it works, the exact questions to ask, and the technical / security decisions that make the data credible and portable.
+
+1) Purpose & Aim (short)
+
+Purpose: build a simple, reliable field data collection tool that lets Health Information Management students capture structured, verifiable evidence from OB-GYNs, maternity clinics and women’s health centres (facility info, services, photos, GPS, and partnership interest).
+
+Primary aims
+
+Demonstrate AIGV’s rigorous / evidence-based outreach to Mirare.ai, clinics and future investors.
+
+Create a searchable register of trusted maternal / women’s health providers for pilots.
+
+Capture location + photos so we can map service coverage and prioritize pilots.
+
+Produce exportable records (CSV / JSON / PDF) that import cleanly into our Supabase backend and later into MamaCare Haven.
+
+Do this in a privacy-first, offline-capable way so students can collect in the field with or without internet.
+
+2) What the tool does (overview)
+
+Presents a short guided questionnaire (on mobile/tablet) for each clinic / specialist.
+
+Captures: facility metadata, services offered, staff numbers, telehealth/EHR availability, interest in partnership, optional documents, GPS coordinates and photos of facility areas (not patients).
+
+Works offline: saves submissions locally; syncs automatically when connection returns.
+
+Uploads photos to Supabase Storage; writes submissions to Supabase Postgres table.
+
+Exports a per-submission PDF for field archive (and CSV/JSON full exports for analysis).
+
+Provides an admin view (dashboard) that filters by location, service, partnership interest, and other KPIs.
+
+3) Key features (functional)
+
+Offline-first: data stored in IndexedDB/localforage, queued for later sync.
+
+GPS capture: one-tap location capture (lat/lon) to map providers.
+
+Photo capture: mobile camera upload + guidance to avoid patient faces.
+
+Structured questions: enforced required fields and conditional logic (skip irrelevant questions).
+
+Multilingual start screen: simple language selector (English + local languages).
+
+PDF export: generate a one-page PDF for each submission (collection evidence).
+
+Supabase integration: use your current Supabase project for storage + DB.
+
+Minimal UI: single page form, clear guidance for students.
+
+Light audit trail: store student id, timestamp and device info with each submission.
+
+4) Data model (recommended Supabase table)
+
+Suggested table: facility_submissions
+
+column	type	purpose
+id	bigint PK	unique id
+student_name	text	who collected the record
+student_id	text	optional student code
+facility_name	text	clinic / center name
+facility_type	text	e.g., OB/GYN Clinic, Hospital
+facility_address	text	physical address (string)
+gps	jsonb	{ lat: float, lon: float }
+contact_name	text	primary contact
+contact_phone	text	phone number
+contact_email	text	optional
+services	text[]	array of selected services
+patients_monthly	integer	approximate monthly patient load
+telehealth	boolean	has teleconsults?
+ehr_system	boolean	uses EHR?
+ultrasound_on_site	boolean	
+pharmacy_on_site	boolean	
+fibroid_management	boolean	
+mental_health_support	boolean	
+willing_research	boolean	
+agree_partnership	text	yes / no / maybe
+partnership_types	text[]	if agreed (referrals, telehealth…)
+photo_url	text	public or signed URL in Supabase Storage
+documents_url	text[]	optional uploaded docs
+signature	text	typed name or signature link
+notes	text	open field for extra comments
+created_at	timestamptz	timestamp of submission
+device_meta	jsonb	user agent, offline flag, local id
+
+Storage bucket name suggestion: mamacare-photos (create in Supabase Storage).
+
+5) Full questionnaire (exact text for students to read — use these in your form)
+
+Intro / Consent
+
+“Hello — my name is [student_name] from AIGV / MamaCare Haven. We are doing a short, 6–10 minute survey of maternity and women’s health services in this area to map service availability and explore collaboration. May I ask a few questions and take photos of the facility exterior/reception (we will not photograph patients)?”
+
+Section: Facility information
+
+Facility name: ______________________
+
+What type of facility is this? (select one)
+
+OB/GYN specialist clinic
+
+Maternity clinic / center
+
+General hospital
+
+Fertility centre
+
+Laboratory
+
+Pharmacy
+
+Other (specify): ________
+
+Facility address / physical location: ______________________
+
+Capture GPS now (press capture) — do this if permission granted.
+
+May I take photos of the facility reception/exterior/ward/equipment? (Yes/No) — If yes, take photos; avoid patient faces.
+
+Section: Contact details
+6. Name of primary contact / lead: ______________________
+7. Position / role: ______________________
+8. Phone number: ______________________
+9. Email (if available): ______________________
+10. Preferred language of communication (select): English / Yoruba / Igbo / Hausa / French / Other
+
+Section: Services & capabilities
+11. Which services are offered here? (tick all that apply)
+- Prenatal care
+- Postnatal / postpartum care
+- Emergency maternal care (deliveries / complications)
+- Surgery / obstetric procedures / C-sections
+- Family planning / contraception / SRH services
+- Disease diagnosis & treatment (e.g., fibroids)
+- Fertility services (IVF, assisted reproduction)
+- Counseling / mental health support for mothers
+- Other (specify) ________
+12. Does the facility provide telehealth / remote consultations? (Yes/No)
+13. Do you use an Electronic Health Record (EHR) / digital patient records? (Yes/No)
+14. Is ultrasound available on-site? (Yes/No)
+15. Is there a pharmacy on-site? (Yes/No)
+16. Do you manage / treat fibroids or other women-specific conditions? (Yes/No)
+17. Do you provide routine mental health support for mothers? (Yes/No)
+18. Approximately how many patients do you serve per month? (number or range) _______
+
+Section: Collaboration & research
+19. Do you currently collaborate with any digital health platforms? (Yes/No)
+20. If yes — which platforms? ______________________
+21. Would you be open to partnering with MamaCare Haven (pilot, referrals, telehealth, research)? (Yes / No / Maybe)
+22. If yes / maybe — which collaboration types interest you? (select all that apply): referrals; telehealth collaboration; research / data sharing; community outreach & education; training / capacity building
+23. Would you be open to participating in research or data collection (e.g., fibroid studies) under ethical oversight? (Yes/No)
+24. What challenges do you currently face in delivering women’s health services? (open text)
+25. Additional comments, suggestions, or concerns: (open text)
+
+Signature / agreement
+26. If you agreed to collaborate, may we record your name as sign-off? (type name or sign) ________
+
+Finish
+
+“Thank you. We will follow up if you agreed to be contacted. Here is a copy of the summary (PDF) we recorded.”
+
+6) Student script & field guidance (what they should say)
+
+Start: “Good morning/afternoon. I’m [name], working with AIGV’s women’s health project. We’re mapping clinics for a maternal health pilot.”
+
+Ask permission to ask questions and take building photos. Offer explanation: “Photos are for facility verification only and will not include patients.”
+
+Keep answers short and confirm back: “So you said telehealth: yes — is that audio, phone, or video consults?”
+
+When capturing GPS: explain “this helps us map access and plan referral routes.”
+
+For photos: avoid clinical procedures or patient faces; photograph reception, signage, waiting area, ultrasound machines, pharmacy counter, lab.
+
+For partnership: explain brief benefits: “visibility on our platform, patient referrals, opportunity to pilot Mirare early detection tools, training sessions, and possible small revenue via teleconsultations.”
+
+Thank them and offer to email the PDF summary if email provided.
+
+7) How the data will be used (be transparent)
+
+Internal pilot mapping and partner selection.
+
+Share anonymized summaries with Mirare.ai and potential funders to demonstrate systematic outreach and readiness.
+
+If a clinic agrees, we’ll follow-up for pilot protocols and written MOUs.
+
+We will not publish patient-level data or photos showing patient identity. Photos stored only for facility verification.
+
+8) Privacy / ethics (must-have points)
+
+Do not collect patient-identifiable medical records in this form.
+
+Get explicit permission before photographing any staff member. Avoid photos of patients.
+
+Store contact details securely; restrict access to the small team only.
+
+When moving to Supabase, enable Row-Level Security and authenticated writes (once testing is done).
+
+Keep a log of consent for any research participation. For research, obtain proper ethical clearance before using data for studies.
+
+9) Offline/Sync architecture (summary)
+
+Offline storage: use IndexedDB/localforage to queue form submissions (payload + small photo metadata).
+
+Sync behavior: when the device detects network, the app uploads photos to Supabase Storage first (get public/signed URL), then inserts the record into facility_submissions.
+
+Conflict handling: use a queue id and timestamp; mark synced items and clear local entry only after successful server insert.
+
+PDF generation: create a local PDF copy (jsPDF) on successful save for the student to keep/send.
+
+Manual sync button: include Sync Queue for manual retry.
+
+10) Exports, reports & KPIs to generate
+
+Exports: CSV / JSON exports (full table) and per-submission PDF. Photos as file links.
+
+Basic KPIs to show Mirare/investors:
+
+clinics visited
+
+% clinics willing to partner (yes/maybe/no)
+
+% clinics with ultrasound on-site
+
+% clinics offering telehealth / EHR
+
+avg patients/month distribution (service capacity)
+
+facilities treating fibroids / offering mental health support
+
+Map visualization: clinics by geo-cluster and filter by services (use simple Google Maps / Leaflet integration later).
