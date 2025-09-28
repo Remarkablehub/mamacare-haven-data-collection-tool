@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MamaCare Haven - Field Data Collector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --background: #ffffff;
+            --foreground: #0f172a;
+            --card: #ffffff;
+            --card-foreground: #0f172a;
+            --border: #e2e8f0;
+            --input: #ffffff;
+            --muted: #f8fafc;
+            --muted-foreground: #64748b;
+            --accent: #f1f5f9;
+            --accent-foreground: #0f172a;
+            --destructive: #ef4444;
+            --ring: #2563eb;
+            --success: #10b981;
+        }
+
+        .dark {
+            --background: #0f172a;
+            --foreground: #f8fafc;
+            --card: #1e293b;
+            --card-foreground: #f8fafc;
+            --border: #334155;
+            --input: #1e293b;
+            --muted: #1e293b;
+            --muted-foreground: #94a3b8;
+            --accent: #1e293b;
+            --accent-foreground: #f8fafc;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--foreground);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--input);
+            color: var(--foreground);
+            font-size: 14px;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--input);
+            color: var(--foreground);
+            cursor: pointer;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-4 {
+            gap: 16px;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 16px;
+        }
+
+        .text-sm {
+            font-size: 14px;
+        }
+
+        .text-muted {
+            color: var(--muted-foreground);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: var(--muted);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--muted-foreground);
+            margin-top: 4px;
+        }
+
+        .filter-bar {
+            background: var(--muted);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            background: var(--muted);
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .step-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .auth-modal-content {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .offline-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: var(--destructive);
+            color: white;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .online-indicator {
+            background: var(--success);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .language-selector {
+                position: static;
+                margin-bottom: 20px;
+            }
+        }
+
+        .error {
+            color: var(--destructive);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .success {
+            color: var(--success);
+            font-size: 14px;
+            padding: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .spinner {
+            border: 2px solid var(--muted);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="language-selector">
+        <select id="languageSelect" class="select" style="width: auto;">
+            <option value="en">English</option>
+            <option value="yo">Yoruba</option>
+            <option value="ig">Igbo</option>
+            <option value="fr">Français</option>
+            <option value="ha">Hausa</option>
+        </select>
+    </div>
+
+    <div class="offline-indicator" id="offlineIndicator">
+        📡 Offline Mode - Data will sync when online
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🏥 MamaCare Haven</h1>
+            <p id="headerSubtitle">Field Data Collection Tool for Maternal Health Facilities</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('collection')" id="tabCollection">Data Collection</button>
+            <button class="nav-tab" onclick="showTab('dashboard')" id="tabDashboard">Admin Dashboard</button>
+            <button class="nav-tab" onclick="showTab('auth')" id="tabAuth">Account</button>
+        </div>
+
+        <!-- Data Collection Tab -->
+        <div id="collectionTab" class="tab-content">
+            <!-- Progress Bar -->
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="text-sm text-muted" id="progressText">Step 1 of 6</div>
+
+            <form id="facilityForm">
+                <!-- Step 1: Student Identification -->
+                <div class="form-step active" id="step1">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                👥 <span id="stepTitle1">Student Information</span>
+                            </h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="form-group">
+                                <label class="label" for="studentName" id="labelStudentName">Student Name *</label>
+                                <input type="text" id="studentName" class="input" placeholder="Enter your full name" required>
+                                <div class="error" id="errorStudentName"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="label" for="studentId" id="labelStudentId">Student ID (Optional)</label>
+                                <input type="text" id="studentId" class="input" placeholder="Optional student code">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Consent -->
+                <div class="form-step" id="step2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                🤝 <span id="stepTitle2">Introduction & Consent</span>
+                            </h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div style="padding: 20px; background: var(--muted); border-radius: 8px;">
+                                <p class="text-sm" id="consentText">
+                                    "Hello — my name is [Student Name] from AIGV / MamaCare Haven. We are doing a short, 6–10 minute survey of maternity and women's health services in this area to map service availability and explore collaboration. May I ask a few questions and take photos of the facility exterior/reception (we will not photograph patients)?"
+                                </p>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="hasConsent" class="checkbox" required>
+                                <label for="hasConsent" id="labelConsent">Consent received to proceed with questionnaire</label>
+                            </div>
+                            <div class="error" id="errorConsent"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Facility Information -->
+                <div class="form-step" id="step3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                🏥 <span id="stepTitle3">Facility Information</span>
+                            </h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="form-group">
+                                <label class="label" for="facilityName" id="labelFacilityName">1. Facility Name *</label>
+                                <input type="text" id="facilityName" class="input" placeholder="Enter facility name" required>
+                                <div class="error" id="errorFacilityName"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="facilityType" id="labelFacilityType">2. Facility Type *</label>
+                                <select id="facilityType" class="select" required>
+                                    <option value="">Select facility type</option>
+                                    <option value="obgyn-clinic">OB/GYN specialist clinic</option>
+                                    <option value="maternity-clinic">Maternity clinic / center</option>
+                                    <option value="general-hospital">General hospital</option>
+                                    <option value="fertility-center">Fertility centre</option>
+                                    <option value="laboratory">Laboratory</option>
+                                    <option value="pharmacy">Pharmacy</option>
+                                    <option value="other">Other (specify)</option>
+                                </select>
+                                <div class="error" id="errorFacilityType"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="facilityAddress" id="labelFacilityAddress">3. Facility Address *</label>
+                                <textarea id="facilityAddress" class="input textarea" placeholder="Enter complete physical address" required></textarea>
+                                <div class="error" id="errorFacilityAddress"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" id="labelGPS">4. GPS Location</label>
+                                <div class="flex items-center gap-4">
+                                    <button type="button" class="btn btn-outline" onclick="captureGPS()" id="btnGPS">
+                                        📍 Capture GPS
+                                    </button>
+                                    <span class="text-sm text-muted" id="gpsDisplay">Not captured</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" id="labelPhotos">5. Facility Photos</label>
+                                <div class="upload-area" onclick="document.getElementById('photoInput').click()">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 2rem; margin-bottom: 10px;">📷</div>
+                                        <p class="text-sm text-muted" id="photoInstructions">Take photos of reception, exterior, equipment (avoid patient faces)</p>
+                                        <button type="button" class="btn btn-secondary" style="margin-top: 10px;">
+                                            📷 <span id="btnAddPhotos">Add Photos</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="file" id="photoInput" multiple accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+                                <div class="photo-grid" id="photoGrid"></div>
+                                <div class="text-sm text-muted" id="photoStatus" style="margin-top: 10px; display: none;">
+                                    <span id="photoCount">0</span> photos captured • Stored offline • Will sync when online
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Contact Details -->
+                <div class="form-step" id="step4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                📞 <span id="stepTitle4">Contact Details</span>
+                            </h2>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="label" for="contactName" id="labelContactName">6. Contact Person Name *</label>
+                                <input type="text" id="contactName" class="input" placeholder="Contact person name" required>
+                                <div class="error" id="errorContactName"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="contactRole" id="labelContactRole">7. Contact Role</label>
+                                <input type="text" id="contactRole" class="input" placeholder="e.g., Head Nurse, Director">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="contactPhone" id="labelContactPhone">8. Contact Phone *</label>
+                                <input type="tel" id="contactPhone" class="input" placeholder="+234 xxx xxx xxxx" required>
+                                <div class="error" id="errorContactPhone"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="contactEmail" id="labelContactEmail">9. Contact Email</label>
+                                <input type="email" id="contactEmail" class="input" placeholder="contact@facility.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="preferredLanguage" id="labelPreferredLanguage">10. Preferred Language</label>
+                                <select id="preferredLanguage" class="select">
+                                    <option value="">Select preferred language</option>
+                                    <option value="english">English</option>
+                                    <option value="yoruba">Yoruba</option>
+                                    <option value="igbo">Igbo</option>
+                                    <option value="hausa">Hausa</option>
+                                    <option value="french">French</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Services & Capabilities -->
+                <div class="form-step" id="step5">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                🩺 <span id="stepTitle5">Services & Capabilities</span>
+                            </h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="form-group">
+                                <label class="label" id="labelServices">11. Services Offered (select all that apply) *</label>
+                                <div class="grid grid-2" style="margin-top: 10px;">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="servicePrenatal" class="checkbox" value="prenatal">
+                                        <label for="servicePrenatal">Prenatal care</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="servicePostnatal" class="checkbox" value="postnatal">
+                                        <label for="servicePostnatal">Postnatal/postpartum care</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="serviceEmergency" class="checkbox" value="emergency">
+                                        <label for="serviceEmergency">Emergency maternal care</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="serviceSurgery" class="checkbox" value="surgery">
+                                        <label for="serviceSurgery">Surgery/obstetric procedures</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="serviceFamilyPlanning" class="checkbox" value="familyPlanning">
+                                        <label for="serviceFamilyPlanning">Family planning/SRH services</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="serviceDiagnosis" class="checkbox" value="diagnosis">
+                                        <label for="serviceDiagnosis">Disease diagnosis & treatment</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="serviceFertility" class="checkbox" value="fertility">
+                                        <label for="serviceFertility">Fertility services (IVF)</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="serviceCounseling" class="checkbox" value="counseling">
+                                        <label for="serviceCounseling">Counseling/mental health support</label>
+                                    </div>
+                                </div>
+                                <input type="text" id="servicesOther" class="input" placeholder="Other services (specify)" style="margin-top: 10px;">
+                                <div class="error" id="errorServices"></div>
+                            </div>
+
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label class="label" for="hasTelehealth">12. Telehealth/Remote Consultations</label>
+                                    <select id="hasTelehealth" class="select">
+                                        <option value="">Select option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="label" for="hasEHR">13. Electronic Health Records (EHR)</label>
+                                    <select id="hasEHR" class="select">
+                                        <option value="">Select option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="label" for="hasUltrasound">14. Ultrasound Available On-site</label>
+                                    <select id="hasUltrasound" class="select">
+                                        <option value="">Select option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="label" for="hasPharmacy">15. Pharmacy On-site</label>
+                                    <select id="hasPharmacy" class="select">
+                                        <option value="">Select option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="label" for="hasFibroidTreatment">16. Fibroid Management/Treatment</label>
+                                    <select id="hasFibroidTreatment" class="select">
+                                        <option value="">Select option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="label" for="hasMentalHealth">17. Mental Health Support</label>
+                                    <select id="hasMentalHealth" class="select">
+                                        <option value="">Select option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="monthlyPatients" id="labelMonthlyPatients">18. Approximate Monthly Patients *</label>
+                                <input type="number" id="monthlyPatients" class="input" placeholder="Enter number" required>
+                                <div class="error" id="errorMonthlyPatients"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="hasDigitalPlatforms">19. Digital Health Platforms Used</label>
+                                <select id="hasDigitalPlatforms" class="select">
+                                    <option value="">Select option</option>
+                                    <option value="true">Yes</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="digitalPlatforms">If yes, specify platforms:</label>
+                                <input type="text" id="digitalPlatforms" class="input" placeholder="e.g., telemedicine apps, health records systems">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Partnership & Collaboration -->
+                <div class="form-step" id="step6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                🤝 <span id="stepTitle6">Partnership & Collaboration</span>
+                            </h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="form-group">
+                                <label class="label" for="partnershipInterest" id="labelPartnership">20. Interest in Partnership with MamaCare Haven *</label>
+                                <select id="partnershipInterest" class="select" required>
+                                    <option value="">Select option</option>
+                                    <option value="yes">Yes, very interested</option>
+                                    <option value="maybe">Maybe, need more information</option>
+                                    <option value="no">Not interested</option>
+                                </select>
+                                <div class="error" id="errorPartnership"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" id="labelCollaboration">21. Types of Collaboration (select all that apply)</label>
+                                <div class="grid grid-2" style="margin-top: 10px;">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="collabReferrals" class="checkbox" value="referrals">
+                                        <label for="collabReferrals">Patient referrals</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="collabTelehealth" class="checkbox" value="telehealth">
+                                        <label for="collabTelehealth">Telehealth collaboration</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="collabResearch" class="checkbox" value="research">
+                                        <label for="collabResearch">Research/data sharing</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="collabOutreach" class="checkbox" value="outreach">
+                                        <label for="collabOutreach">Community outreach</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="collabTraining" class="checkbox" value="training">
+                                        <label for="collabTraining">Training/capacity building</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="researchParticipation">22. Research Participation</label>
+                                <select id="researchParticipation" class="select">
+                                    <option value="">Select option</option>
+                                    <option value="true">Willing to participate</option>
+                                    <option value="false">Not interested</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="currentChallenges" id="labelChallenges">23. Current Challenges</label>
+                                <textarea id="currentChallenges" class="input textarea" placeholder="Describe main challenges faced by your facility"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="additionalComments" id="labelComments">24. Additional Comments</label>
+                                <textarea id="additionalComments" class="input textarea" placeholder="Any additional information or comments"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="authorizedSignature" id="labelSignature">25. Authorized Signature</label>
+                                <input type="text" id="authorizedSignature" class="input" placeholder="Name and title of person providing information">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" id="labelDeviceMeta">26. Collection Information</label>
+                                <div style="padding: 15px; background: var(--muted); border-radius: 6px; font-size: 14px;">
+                                    <div>Collection Date: <span id="collectionDate"></span></div>
+                                    <div>Collection Time: <span id="collectionTime"></span></div>
+                                    <div>Device: <span id="deviceInfo"></span></div>
+                                    <div>Student: <span id="studentInfo"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step Navigation -->
+                <div class="step-nav">
+                    <button type="button" class="btn btn-outline" onclick="previousStep()" id="btnPrevious" style="visibility: hidden;">
+                        ← <span id="btnPreviousText">Previous</span>
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep()" id="btnNext">
+                        <span id="btnNextText">Next</span> →
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Admin Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content hidden">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSubmissions">0</div>
+                    <div class="stat-label" id="labelTotalSubmissions">Total Facilities</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="partnershipInterested">0</div>
+                    <div class="stat-label" id="labelPartnershipInterested">Partnership Interest</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="servicesAverage">0</div>
+                    <div class="stat-label" id="labelServicesAverage">Avg Services per Facility</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="monthlyPatientsTotal">0</div>
+                    <div class="stat-label" id="labelMonthlyPatientsTotal">Total Monthly Patients</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <div class="grid grid-2">
+                    <div>
+                        <label class="label" for="filterLocation" id="labelFilterLocation">Filter by Location</label>
+                        <input type="text" id="filterLocation" class="input" placeholder="Enter location to filter">
+                    </div>
+                    <div>
+                        <label class="label" for="filterPartnership" id="labelFilterPartnership">Filter by Partnership Interest</label>
+                        <select id="filterPartnership" class="select">
+                            <option value="">All partnerships</option>
+                            <option value="yes">Interested</option>
+                            <option value="maybe">Maybe</option>
+                            <option value="no">Not interested</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="applyFilters()" id="btnApplyFilters">Apply Filters</button>
+                    <button class="btn btn-outline" onclick="clearFilters()" id="btnClearFilters">Clear</button>
+                    <button class="btn btn-success" onclick="exportToCSV()" id="btnExportCSV">📊 Export CSV</button>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" id="dashboardTitle">Facility Submissions</h2>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table" id="submissionsTable">
+                        <thead>
+                            <tr>
+                                <th id="thFacilityName">Facility Name</th>
+                                <th id="thType">Type</th>
+                                <th id="thLocation">Location</th>
+                                <th id="thContact">Contact</th>
+                                <th id="thServices">Services</th>
+                                <th id="thPartnership">Partnership</th>
+                                <th id="thDate">Date</th>
+                                <th id="thActions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissionsTableBody">
+                            <!-- Data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Tab -->
+        <div id="authTab" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" id="authTitle">Account Management</h2>
+                </div>
+                <div id="authContent">
+                    <!-- Will be populated based on auth state -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal hidden">
+        <div class="auth-modal-content">
+            <h3 id="authModalTitle">Sign In</h3>
+            <form id="authForm" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label class="label" for="authEmail" id="labelAuthEmail">Email</label>
+                    <input type="email" id="authEmail" class="input" required>
+                </div>
+                <div class="form-group">
+                    <label class="label" for="authPassword" id="labelAuthPassword">Password</label>
+                    <input type="password" id="authPassword" class="input" required>
+                </div>
+                <div class="flex gap-4" style="margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" id="authSubmit">Sign In</button>
+                    <button type="button" class="btn btn-outline" onclick="toggleAuthMode()" id="authToggle">Create Account</button>
+                    <button type="button" class="btn btn-outline" onclick="closeAuthModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Global variables
+        let currentStep = 1;
+        const totalSteps = 6;
+        let currentLanguage = 'en';
+        let currentUser = null;
+        let gpsCoordinates = null;
+        let capturedPhotos = [];
+        let authMode = 'signin'; // 'signin' or 'signup'
+        let db; // IndexedDB instance
+
+        // Language translations
+        const translations = {
+            en: {
+                headerSubtitle: "Field Data Collection Tool for Maternal Health Facilities",
+                tabCollection: "Data Collection",
+                tabDashboard: "Admin Dashboard", 
+                tabAuth: "Account",
+                stepTitle1: "Student Information",
+                stepTitle2: "Introduction & Consent",
+                stepTitle3: "Facility Information",
+                stepTitle4: "Contact Details",
+                stepTitle5: "Services & Capabilities",
+                stepTitle6: "Partnership & Collaboration",
+                labelStudentName: "Student Name *",
+                labelStudentId: "Student ID (Optional)",
+                labelConsent: "Consent received to proceed with questionnaire",
+                labelFacilityName: "1. Facility Name *",
+                labelFacilityType: "2. Facility Type *",
+                labelFacilityAddress: "3. Facility Address *",
+                labelGPS: "4. GPS Location",
+                labelPhotos: "5. Facility Photos",
+                labelContactName: "6. Contact Person Name *",
+                labelContactRole: "7. Contact Role",
+                labelContactPhone: "8. Contact Phone *",
+                labelContactEmail: "9. Contact Email",
+                labelPreferredLanguage: "10. Preferred Language",
+                labelServices: "11. Services Offered (select all that apply) *",
+                labelMonthlyPatients: "18. Approximate Monthly Patients *",
+                labelPartnership: "20. Interest in Partnership with MamaCare Haven *",
+                labelCollaboration: "21. Types of Collaboration (select all that apply)",
+                labelChallenges: "23. Current Challenges",
+                labelComments: "24. Additional Comments",
+                labelSignature: "25. Authorized Signature",
+                labelDeviceMeta: "26. Collection Information",
+                btnPreviousText: "Previous",
+                btnNextText: "Next",
+                btnSubmitText: "Submit Form",
+                btnGPS: "📍 Capture GPS",
+                btnAddPhotos: "Add Photos",
+                photoInstructions: "Take photos of reception, exterior, equipment (avoid patient faces)",
+                yes: "Yes",
+                no: "No",
+                maybe: "Maybe",
+                english: "English",
+                yoruba: "Yoruba",
+                igbo: "Igbo",
+                french: "French",
+                hausa: "Hausa",
+                other: "Other",
+                totalSubmissions: "Total Facilities",
+                partnershipInterested: "Partnership Interest",
+                servicesAverage: "Avg Services per Facility",
+                monthlyPatientsTotal: "Total Monthly Patients",
+                dashboardTitle: "Facility Submissions",
+                authTitle: "Account Management",
+                signIn: "Sign In",
+                signUp: "Sign Up",
+                email: "Email",
+                password: "Password",
+                createAccount: "Create Account",
+                alreadyAccount: "Already have an account?",
+                noAccount: "Don't have an account?",
+                signOut: "Sign Out"
+            },
+            yo: {
+                headerSubtitle: "Ohun èlo ìkọ́jọ àlàyé fún àwọn ilé-ìwòsàn ọmọbìnrin",
+                tabCollection: "Ìkójọ àlàyé",
+                tabDashboard: "Pátákó ìjọba",
+                tabAuth: "Àkáǹtì",
+                stepTitle1: "Àlàyé ọmọ-ìwé",
+                stepTitle2: "Ìfihàn & Ìgbàyè",
+                stepTitle3: "Àlàyé ilé-ìwòsàn",
+                stepTitle4: "Àwọn àlàyé ìbánisọ̀rọ̀",
+                stepTitle5: "Àwọn iṣẹ́ & àgbára",
+                stepTitle6: "Ìfọwọ́sowọ́pọ̀ & ìṣowọ́sowọ́pọ̀",
+                btnPreviousText: "Tẹ́lẹ̀",
+                btnNextText: "Tókàn",
+                btnSubmitText: "Fi fọ́òmù ránṣẹ́",
+                yes: "Bẹ́ẹ̀ni",
+                no: "Rárá",
+                maybe: "Ó ṣeé ṣe",
+                english: "Gẹ̀ẹ́sì",
+                yoruba: "Yorùbá",
+                igbo: "Ìgbò",
+                french: "Faranse",
+                hausa: "Háúsá",
+                other: "Òmíràn"
+            },
+            ig: {
+                headerSubtitle: "Ngwa nchịkọta data maka ụlọ ọgwụ ndị nne",
+                tabCollection: "Nchịkọta data",
+                tabDashboard: "Ụlọ ọrụ njikwa",
+                tabAuth: "Akaụntụ",
+                stepTitle1: "Ozi nwa akwụkwọ",
+                stepTitle2: "Ime ihe & Nkwenye",
+                stepTitle3: "Ozi ụlọ ọgwụ",
+                stepTitle4: "Nkọwa kọntaktị",
+                stepTitle5: "Ọrụ & ike",
+                stepTitle6: "Njikọta & imekọ ihe",
+                btnPreviousText: "Gaa azụ",
+                btnNextText: "Ọzọ",
+                btnSubmitText: "Ziga fọrm",
+                yes: "Ee",
+                no: "Mba",
+                maybe: "Nwere ike",
+                english: "Bekee",
+                yoruba: "Yoruba",
+                igbo: "Igbo",
+                french: "French",
+                hausa: "Hausa",
+                other: "Ndị ọzọ"
+            },
+            fr: {
+                headerSubtitle: "Outil de collecte de données pour les établissements de santé maternelle",
+                tabCollection: "Collecte de données",
+                tabDashboard: "Tableau de bord admin",
+                tabAuth: "Compte",
+                stepTitle1: "Informations étudiant",
+                stepTitle2: "Introduction & Consentement",
+                stepTitle3: "Informations établissement",
+                stepTitle4: "Coordonnées",
+                stepTitle5: "Services & Capacités",
+                stepTitle6: "Partenariat & Collaboration",
+                btnPreviousText: "Précédent",
+                btnNextText: "Suivant",
+                btnSubmitText: "Soumettre le formulaire",
+                yes: "Oui",
+                no: "Non",
+                maybe: "Peut-être",
+                english: "Anglais",
+                yoruba: "Yoruba",
+                igbo: "Igbo",
+                french: "Français",
+                hausa: "Hausa",
+                other: "Autre"
+            },
+            ha: {
+                headerSubtitle: "Kayan aikin tattara bayanai don asibitocin mata",
+                tabCollection: "Tattara bayanai",
+                tabDashboard: "Hukumar gudanarwa",
+                tabAuth: "Asusun",
+                stepTitle1: "Bayanan dalibai",
+                stepTitle2: "Gabatarwa & Yarda",
+                stepTitle3: "Bayanan asibitoci",
+                stepTitle4: "Bayanan tuntuɓar",
+                stepTitle5: "Hidimomi & iya",
+                stepTitle6: "Haɗin gwiwa & haɗin kai",
+                btnPreviousText: "Na baya",
+                btnNextText: "Na gaba",
+                btnSubmitText: "Aika fom",
+                yes: "Eh", 
+                no: "A'a",
+                maybe: "Wataƙila",
+                english: "Turanci",
+                yoruba: "Yarbanci",
+                igbo: "Igbo",
+                french: "Faransanci",
+                hausa: "Hausa",
+                other: "Wani"
+            }
+        };
+
+        // Initialize IndexedDB
+        async function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('MamaCareDB', 1);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    
+                    // Create stores
+                    if (!db.objectStoreNames.contains('submissions')) {
+                        const submissionStore = db.createObjectStore('submissions', { keyPath: 'id' });
+                        submissionStore.createIndex('userId', 'userId', { unique: false });
+                        submissionStore.createIndex('createdAt', 'createdAt', { unique: false });
+                    }
+                    
+                    if (!db.objectStoreNames.contains('photos')) {
+                        const photoStore = db.createObjectStore('photos', { keyPath: 'id' });
+                        photoStore.createIndex('submissionId', 'submissionId', { unique: false });
+                    }
+                    
+                    if (!db.objectStoreNames.contains('users')) {
+                        const userStore = db.createObjectStore('users', { keyPath: 'id' });
+                        userStore.createIndex('email', 'email', { unique: true });
+                    }
+                };
+            });
+        }
+
+        // Initialize app
+        async function initApp() {
+            try {
+                db = await initDB();
+                loadLanguage();
+                updateDeviceInfo();
+                checkAuthStatus();
+                updateDashboard();
+                checkOnlineStatus();
+                
+                // Set up event listeners
+                window.addEventListener('online', handleOnlineStatusChange);
+                window.addEventListener('offline', handleOnlineStatusChange);
+                
+                document.getElementById('languageSelect').addEventListener('change', changeLanguage);
+                document.getElementById('authForm').addEventListener('submit', handleAuth);
+                
+                showToast('Application loaded successfully', 'success');
+            } catch (error) {
+                console.error('Failed to initialize app:', error);
+                showToast('Failed to initialize application', 'error');
+            }
+        }
+
+        // Language functions
+        function loadLanguage() {
+            const saved = localStorage.getItem('mamacare_language');
+            if (saved && translations[saved]) {
+                currentLanguage = saved;
+                document.getElementById('languageSelect').value = currentLanguage;
+                updateTranslations();
+            }
+        }
+
+        function changeLanguage(event) {
+            currentLanguage = event.target.value;
+            localStorage.setItem('mamacare_language', currentLanguage);
+            updateTranslations();
+        }
+
+        function updateTranslations() {
+            const t = translations[currentLanguage] || translations.en;
+            
+            Object.keys(t).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.tagName === 'INPUT' && element.type === 'text') {
+                        element.placeholder = t[key];
+                    } else {
+                        element.textContent = t[key];
+                    }
+                }
+            });
+            
+            // Update consent text with student name
+            updateConsentText();
+        }
+
+        function t(key) {
+            return translations[currentLanguage]?.[key] || translations.en[key] || key;
+        }
+
+        // Authentication functions
+        function checkAuthStatus() {
+            const saved = localStorage.getItem('mamacare_user');
+            if (saved) {
+                try {
+                    currentUser = JSON.parse(saved);
+                    updateAuthUI();
+                } catch (error) {
+                    console.error('Error parsing saved user:', error);
+                    localStorage.removeItem('mamacare_user');
+                }
+            }
+        }
+
+        function updateAuthUI() {
+            const authContent = document.getElementById('authContent');
+            
+            if (currentUser) {
+                authContent.innerHTML = `
+                    <div class="space-y-4">
+                        <div>
+                            <strong>Email:</strong> ${currentUser.email}
+                        </div>
+                        <div>
+                            <strong>Joined:</strong> ${new Date(currentUser.createdAt).toLocaleDateString()}
+                        </div>
+                        <button class="btn btn-primary" onclick="signOut()">${t('signOut')}</button>
+                    </div>
+                `;
+            } else {
+                authContent.innerHTML = `
+                    <div class="text-center">
+                        <p class="text-muted" style="margin-bottom: 20px;">
+                            Sign in to save your submissions and access the admin dashboard.
+                        </p>
+                        <button class="btn btn-primary" onclick="openAuthModal()">${t('signIn')}</button>
+                    </div>
+                `;
+            }
+        }
+
+        function openAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+            authMode = 'signin';
+            updateAuthModalUI();
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authForm').reset();
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'signin' ? 'signup' : 'signin';
+            updateAuthModalUI();
+        }
+
+        function updateAuthModalUI() {
+            const title = document.getElementById('authModalTitle');
+            const submit = document.getElementById('authSubmit');
+            const toggle = document.getElementById('authToggle');
+            
+            if (authMode === 'signin') {
+                title.textContent = t('signIn');
+                submit.textContent = t('signIn');
+                toggle.textContent = t('createAccount');
+            } else {
+                title.textContent = t('signUp');
+                submit.textContent = t('createAccount');
+                toggle.textContent = t('signIn');
+            }
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            
+            if (!email || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                if (authMode === 'signup') {
+                    await signUp(email, password);
+                } else {
+                    await signIn(email, password);
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
+        async function signUp(email, password) {
+            // Check if user already exists
+            const transaction = db.transaction(['users'], 'readonly');
+            const store = transaction.objectStore('users');
+            const index = store.index('email');
+            const existing = await new Promise((resolve, reject) => {
+                const request = index.get(email);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+            
+            if (existing) {
+                throw new Error('User already exists with this email');
+            }
+            
+            // Create new user
+            const user = {
+                id: Date.now().toString(),
+                email: email,
+                password: password, // In real app, this would be hashed
+                createdAt: new Date().toISOString()
+            };
+            
+            const writeTransaction = db.transaction(['users'], 'readwrite');
+            const writeStore = writeTransaction.objectStore('users');
+            await new Promise((resolve, reject) => {
+                const request = writeStore.add(user);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+            
+            currentUser = { ...user };
+            delete currentUser.password; // Don't store password in memory
+            localStorage.setItem('mamacare_user', JSON.stringify(currentUser));
+            
+            closeAuthModal();
+            updateAuthUI();
+            showToast('Account created successfully!', 'success');
+        }
+
+        async function signIn(email, password) {
+            const transaction = db.transaction(['users'], 'readonly');
+            const store = transaction.objectStore('users');
+            const index = store.index('email');
+            const user = await new Promise((resolve, reject) => {
+                const request = index.get(email);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+            
+            if (!user || user.password !== password) {
+                throw new Error('Invalid email or password');
+            }
+            
+            currentUser = { ...user };
+            delete currentUser.password;
+            localStorage.setItem('mamacare_user', JSON.stringify(currentUser));
+            
+            closeAuthModal();
+            updateAuthUI();
+            showToast('Signed in successfully!', 'success');
+        }
+
+        function signOut() {
+            currentUser = null;
+            localStorage.removeItem('mamacare_user');
+            updateAuthUI();
+            showToast('Signed out successfully', 'success');
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            // Add active class to clicked nav tab
+            event.target.classList.add('active');
+            
+            // Update dashboard if dashboard tab is selected
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            }
+        }
+
+        // Form step management
+        function nextStep() {
+            if (validateCurrentStep()) {
+                if (currentStep < totalSteps) {
+                    document.getElementById(`step${currentStep}`).classList.remove('active');
+                    currentStep++;
+                    document.getElementById(`step${currentStep}`).classList.add('active');
+                    updateProgress();
+                    updateStepNavigation();
+                    updateConsentText();
+                    updateDeviceInfo();
+                } else {
+                    submitForm();
+                }
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                currentStep--;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                updateProgress();
+                updateStepNavigation();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `Step ${currentStep} of ${totalSteps}`;
+        }
+
+        function updateStepNavigation() {
+            const btnPrevious = document.getElementById('btnPrevious');
+            const btnNext = document.getElementById('btnNext');
+            const btnNextText = document.getElementById('btnNextText');
+            
+            btnPrevious.style.visibility = currentStep > 1 ? 'visible' : 'hidden';
+            
+            if (currentStep === totalSteps) {
+                btnNextText.textContent = t('btnSubmitText') || 'Submit Form';
+            } else {
+                btnNextText.textContent = t('btnNextText') || 'Next';
+            }
+        }
+
+        // Form validation
+        function validateCurrentStep() {
+            clearErrors();
+            let isValid = true;
+            
+            switch (currentStep) {
+                case 1:
+                    if (!document.getElementById('studentName').value.trim()) {
+                        showError('errorStudentName', 'Student name is required');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 2:
+                    if (!document.getElementById('hasConsent').checked) {
+                        showError('errorConsent', 'Consent is required to proceed');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 3:
+                    if (!document.getElementById('facilityName').value.trim()) {
+                        showError('errorFacilityName', 'Facility name is required');
+                        isValid = false;
+                    }
+                    if (!document.getElementById('facilityType').value) {
+                        showError('errorFacilityType', 'Facility type is required');
+                        isValid = false;
+                    }
+                    if (!document.getElementById('facilityAddress').value.trim()) {
+                        showError('errorFacilityAddress', 'Facility address is required');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 4:
+                    if (!document.getElementById('contactName').value.trim()) {
+                        showError('errorContactName', 'Contact name is required');
+                        isValid = false;
+                    }
+                    if (!document.getElementById('contactPhone').value.trim()) {
+                        showError('errorContactPhone', 'Contact phone is required');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 5:
+                    const services = getSelectedServices();
+                    if (services.length === 0) {
+                        showError('errorServices', 'At least one service must be selected');
+                        isValid = false;
+                    }
+                    if (!document.getElementById('monthlyPatients').value) {
+                        showError('errorMonthlyPatients', 'Monthly patients is required');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 6:
+                    if (!document.getElementById('partnershipInterest').value) {
+                        showError('errorPartnership', 'Partnership interest is required');
+                        isValid = false;
+                    }
+                    break;
+            }
+            
+            return isValid;
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.textContent = message;
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error').forEach(el => {
+                el.textContent = '';
+            });
+        }
+
+        // Utility functions
+        function getSelectedServices() {
+            const services = [];
+            document.querySelectorAll('input[type="checkbox"][id^="service"]:checked').forEach(cb => {
+                services.push(cb.value);
+            });
+            return services;
+        }
+
+        function getSelectedCollaborationTypes() {
+            const types = [];
+            document.querySelectorAll('input[type="checkbox"][id^="collab"]:checked').forEach(cb => {
+                types.push(cb.value);
+            });
+            return types;
+        }
+
+        function updateConsentText() {
+            const studentName = document.getElementById('studentName').value || '[Student Name]';
+            const consentText = document.getElementById('consentText');
+            if (consentText) {
+                consentText.textContent = `"Hello — my name is ${studentName} from AIGV / MamaCare Haven. We are doing a short, 6–10 minute survey of maternity and women's health services in this area to map service availability and explore collaboration. May I ask a few questions and take photos of the facility exterior/reception (we will not photograph patients)?"`;
+            }
+        }
+
+        function updateDeviceInfo() {
+            const now = new Date();
+            document.getElementById('collectionDate').textContent = now.toLocaleDateString();
+            document.getElementById('collectionTime').textContent = now.toLocaleTimeString();
+            document.getElementById('deviceInfo').textContent = navigator.userAgent.includes('Mobile') ? 'Mobile Device' : 'Desktop';
+            document.getElementById('studentInfo').textContent = document.getElementById('studentName').value || 'Not entered';
+        }
+
+        // GPS capture
+        function captureGPS() {
+            const button = document.getElementById('btnGPS');
+            const display = document.getElementById('gpsDisplay');
+            
+            button.disabled = true;
+            button.innerHTML = '📍 Capturing...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        gpsCoordinates = {
+                            lat: position.coords.latitude,
+                            lon: position.coords.longitude
+                        };
+                        
+                        display.textContent = `${gpsCoordinates.lat.toFixed(6)}, ${gpsCoordinates.lon.toFixed(6)}`;
+                        button.innerHTML = '✅ GPS Captured';
+                        button.disabled = false;
+                        
+                        showToast('GPS coordinates captured successfully', 'success');
+                    },
+                    (error) => {
+                        console.error('GPS capture failed:', error);
+                        display.textContent = 'GPS capture failed';
+                        button.innerHTML = '❌ Try Again';
+                        button.disabled = false;
+                        
+                        showToast('GPS capture failed. Please try again.', 'error');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 60000
+                    }
+                );
+            } else {
+                display.textContent = 'GPS not supported';
+                button.innerHTML = '❌ Not Supported';
+                button.disabled = false;
+                
+                showToast('GPS not supported on this device', 'error');
+            }
+        }
+
+        // Photo handling
+        async function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files);
+            const photoGrid = document.getElementById('photoGrid');
+            const photoStatus = document.getElementById('photoStatus');
+            const photoCount = document.getElementById('photoCount');
+            
+            for (const file of files) {
+                try {
+                    // Create photo object
+                    const photoId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    const photo = {
+                        id: photoId,
+                        file: file,
+                        name: file.name,
+                        size: file.size,
+                        type: file.type,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    capturedPhotos.push(photo);
+                    
+                    // Store in IndexedDB
+                    await storePhoto(photo);
+                    
+                    // Create preview
+                    const photoItem = document.createElement('div');
+                    photoItem.className = 'photo-item';
+                    photoItem.innerHTML = `
+                        <img src="${URL.createObjectURL(file)}" alt="${file.name}">
+                    `;
+                    photoGrid.appendChild(photoItem);
+                    
+                } catch (error) {
+                    console.error('Error handling photo:', error);
+                    showToast(`Failed to process ${file.name}`, 'error');
+                }
+            }
+            
+            // Update status
+            if (capturedPhotos.length > 0) {
+                photoStatus.style.display = 'block';
+                photoCount.textContent = capturedPhotos.length;
+            }
+            
+            event.target.value = ''; // Reset input
+        }
+
+        async function storePhoto(photo) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['photos'], 'readwrite');
+                const store = transaction.objectStore('photos');
+                const request = store.add(photo);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Form submission
+        async function submitForm() {
+            try {
+                const formData = collectFormData();
+                
+                if (!formData) {
+                    showToast('Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                // Add metadata
+                formData.id = Date.now().toString();
+                formData.createdAt = new Date().toISOString();
+                formData.userId = currentUser?.id || null;
+                formData.deviceMeta = {
+                    userAgent: navigator.userAgent,
+                    timestamp: Date.now(),
+                    language: currentLanguage,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                };
+                
+                // Store submission
+                await storeSubmission(formData);
+                
+                // Reset form
+                resetForm();
+                
+                showToast('Form submitted successfully! 🎉', 'success');
+                
+                // Switch to dashboard tab to show the new submission
+                showTab('dashboard');
+                
+            } catch (error) {
+                console.error('Form submission error:', error);
+                showToast('Failed to submit form. Please try again.', 'error');
+            }
+        }
+
+        function collectFormData() {
+            try {
+                const formData = {
+                    // Student info
+                    studentName: document.getElementById('studentName').value,
+                    studentId: document.getElementById('studentId').value || null,
+                    hasConsent: document.getElementById('hasConsent').checked,
+                    
+                    // Facility info
+                    facilityName: document.getElementById('facilityName').value,
+                    facilityType: document.getElementById('facilityType').value,
+                    facilityAddress: document.getElementById('facilityAddress').value,
+                    gps: gpsCoordinates,
+                    
+                    // Contact details
+                    contactName: document.getElementById('contactName').value,
+                    contactRole: document.getElementById('contactRole').value || null,
+                    contactPhone: document.getElementById('contactPhone').value,
+                    contactEmail: document.getElementById('contactEmail').value || null,
+                    preferredLanguage: document.getElementById('preferredLanguage').value || null,
+                    
+                    // Services
+                    services: getSelectedServices(),
+                    servicesOther: document.getElementById('servicesOther').value || null,
+                    hasTelehealth: document.getElementById('hasTelehealth').value ? document.getElementById('hasTelehealth').value === 'true' : null,
+                    hasEHR: document.getElementById('hasEHR').value ? document.getElementById('hasEHR').value === 'true' : null,
+                    hasUltrasound: document.getElementById('hasUltrasound').value ? document.getElementById('hasUltrasound').value === 'true' : null,
+                    hasPharmacy: document.getElementById('hasPharmacy').value ? document.getElementById('hasPharmacy').value === 'true' : null,
+                    hasFibroidTreatment: document.getElementById('hasFibroidTreatment').value ? document.getElementById('hasFibroidTreatment').value === 'true' : null,
+                    hasMentalHealth: document.getElementById('hasMentalHealth').value ? document.getElementById('hasMentalHealth').value === 'true' : null,
+                    monthlyPatients: parseInt(document.getElementById('monthlyPatients').value) || null,
+                    hasDigitalPlatforms: document.getElementById('hasDigitalPlatforms').value ? document.getElementById('hasDigitalPlatforms').value === 'true' : null,
+                    digitalPlatforms: document.getElementById('digitalPlatforms').value || null,
+                    
+                    // Partnership
+                    partnershipInterest: document.getElementById('partnershipInterest').value,
+                    collaborationTypes: getSelectedCollaborationTypes(),
+                    researchParticipation: document.getElementById('researchParticipation').value ? document.getElementById('researchParticipation').value === 'true' : null,
+                    currentChallenges: document.getElementById('currentChallenges').value || null,
+                    additionalComments: document.getElementById('additionalComments').value || null,
+                    authorizedSignature: document.getElementById('authorizedSignature').value || null,
+                    
+                    // Photos
+                    photoIds: capturedPhotos.map(p => p.id)
+                };
+                
+                return formData;
+            } catch (error) {
+                console.error('Error collecting form data:', error);
+                return null;
+            }
+        }
+
+        async function storeSubmission(submission) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['submissions'], 'readwrite');
+                const store = transaction.objectStore('submissions');
+                const request = store.add(submission);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('facilityForm').reset();
+            currentStep = 1;
+            gpsCoordinates = null;
+            capturedPhotos = [];
+            
+            // Reset UI
+            document.querySelectorAll('.form-step').forEach((step, index) => {
+                step.classList.toggle('active', index === 0);
+            });
+            
+            document.getElementById('photoGrid').innerHTML = '';
+            document.getElementById('photoStatus').style.display = 'none';
+            document.getElementById('gpsDisplay').textContent = 'Not captured';
+            document.getElementById('btnGPS').innerHTML = '📍 Capture GPS';
+            
+            updateProgress();
+            updateStepNavigation();
+            clearErrors();
+        }
+
+        // Dashboard functions
+        async function updateDashboard() {
+            try {
+                const submissions = await getAllSubmissions();
+                updateDashboardStats(submissions);
+                updateSubmissionsTable(submissions);
+            } catch (error) {
+                console.error('Error updating dashboard:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        async function getAllSubmissions() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['submissions'], 'readonly');
+                const store = transaction.objectStore('submissions');
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function updateDashboardStats(submissions) {
+            document.getElementById('totalSubmissions').textContent = submissions.length;
+            
+            const partnershipInterested = submissions.filter(s => s.partnershipInterest === 'yes').length;
+            document.getElementById('partnershipInterested').textContent = partnershipInterested;
+            
+            const avgServices = submissions.length > 0 ? 
+                Math.round(submissions.reduce((sum, s) => sum + (s.services?.length || 0), 0) / submissions.length) : 0;
+            document.getElementById('servicesAverage').textContent = avgServices;
+            
+            const totalPatients = submissions.reduce((sum, s) => sum + (s.monthlyPatients || 0), 0);
+            document.getElementById('monthlyPatientsTotal').textContent = totalPatients.toLocaleString();
+        }
+
+        function updateSubmissionsTable(submissions) {
+            const tbody = document.getElementById('submissionsTableBody');
+            tbody.innerHTML = '';
+            
+            submissions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            submissions.forEach(submission => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${submission.facilityName}</td>
+                    <td>${submission.facilityType}</td>
+                    <td>${submission.facilityAddress.substring(0, 50)}...</td>
+                    <td>${submission.contactName}</td>
+                    <td>${submission.services?.length || 0} services</td>
+                    <td>
+                        <span class="badge ${getPartnershipClass(submission.partnershipInterest)}">
+                            ${submission.partnershipInterest}
+                        </span>
+                    </td>
+                    <td>${new Date(submission.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-outline" onclick="viewSubmission('${submission.id}')" style="font-size: 12px; padding: 4px 8px;">
+                            👁️ View
+                        </button>
+                        <button class="btn btn-outline" onclick="exportToPDF('${submission.id}')" style="font-size: 12px; padding: 4px 8px;">
+                            📄 PDF
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getPartnershipClass(interest) {
+            switch (interest) {
+                case 'yes': return 'success';
+                case 'maybe': return 'warning';
+                case 'no': return 'error';
+                default: return '';
+            }
+        }
+
+        async function viewSubmission(id) {
+            try {
+                const submission = await getSubmissionById(id);
+                if (submission) {
+                    showSubmissionModal(submission);
+                }
+            } catch (error) {
+                console.error('Error viewing submission:', error);
+                showToast('Failed to load submission details', 'error');
+            }
+        }
+
+        async function getSubmissionById(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['submissions'], 'readonly');
+                const store = transaction.objectStore('submissions');
+                const request = store.get(id);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function showSubmissionModal(submission) {
+            // Create modal content
+            const modalContent = `
+                <div style="max-width: 600px; margin: 0 auto;">
+                    <h3>Facility Submission Details</h3>
+                    <div style="margin-top: 20px;">
+                        <h4>Facility Information</h4>
+                        <p><strong>Name:</strong> ${submission.facilityName}</p>
+                        <p><strong>Type:</strong> ${submission.facilityType}</p>
+                        <p><strong>Address:</strong> ${submission.facilityAddress}</p>
+                        <p><strong>GPS:</strong> ${submission.gps ? `${submission.gps.lat}, ${submission.gps.lon}` : 'Not captured'}</p>
+                        
+                        <h4 style="margin-top: 20px;">Contact Details</h4>
+                        <p><strong>Contact:</strong> ${submission.contactName}</p>
+                        <p><strong>Role:</strong> ${submission.contactRole || 'Not specified'}</p>
+                        <p><strong>Phone:</strong> ${submission.contactPhone}</p>
+                        <p><strong>Email:</strong> ${submission.contactEmail || 'Not provided'}</p>
+                        
+                        <h4 style="margin-top: 20px;">Services</h4>
+                        <p><strong>Services:</strong> ${submission.services?.join(', ') || 'None selected'}</p>
+                        <p><strong>Monthly Patients:</strong> ${submission.monthlyPatients || 'Not specified'}</p>
+                        
+                        <h4 style="margin-top: 20px;">Partnership</h4>
+                        <p><strong>Interest:</strong> ${submission.partnershipInterest}</p>
+                        <p><strong>Collaboration Types:</strong> ${submission.collaborationTypes?.join(', ') || 'None selected'}</p>
+                        
+                        <h4 style="margin-top: 20px;">Additional Info</h4>
+                        <p><strong>Challenges:</strong> ${submission.currentChallenges || 'None specified'}</p>
+                        <p><strong>Comments:</strong> ${submission.additionalComments || 'None'}</p>
+                        
+                        <h4 style="margin-top: 20px;">Collection Info</h4>
+                        <p><strong>Student:</strong> ${submission.studentName}</p>
+                        <p><strong>Date:</strong> ${new Date(submission.createdAt).toLocaleString()}</p>
+                    </div>
+                    
+                    <div style="margin-top: 30px; text-align: center;">
+                        <button class="btn btn-primary" onclick="closeModal()">Close</button>
+                        <button class="btn btn-outline" onclick="exportToPDF('${submission.id}')">Export PDF</button>
+                    </div>
+                </div>
+            `;
+            
+            // Show modal
+            showModal(modalContent);
+        }
+
+        function showModal(content) {
+            // Create modal overlay
+            const overlay = document.createElement('div');
+            overlay.id = 'modalOverlay';
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                padding: 20px;
+            `;
+            
+            // Create modal content
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                background: var(--card);
+                border-radius: 12px;
+                padding: 30px;
+                max-width: 90vw;
+                max-height: 90vh;
+                overflow-y: auto;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            `;
+            modal.innerHTML = content;
+            
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+            
+            // Close on overlay click
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                }
+            });
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            if (overlay) {
+                overlay.remove();
+            }
+        }
+
+        // Export functions
+        async function exportToCSV() {
+            try {
+                const submissions = await getAllSubmissions();
+                
+                if (submissions.length === 0) {
+                    showToast('No data to export', 'error');
+                    return;
+                }
+                
+                // Prepare CSV data
+                const headers = [
+                    'Facility Name', 'Type', 'Address', 'Contact Name', 'Contact Phone', 
+                    'Contact Email', 'Services', 'Monthly Patients', 'Partnership Interest',
+                    'Collaboration Types', 'Current Challenges', 'Student Name', 'Date'
+                ];
+                
+                const rows = submissions.map(s => [
+                    s.facilityName,
+                    s.facilityType,
+                    s.facilityAddress,
+                    s.contactName,
+                    s.contactPhone,
+                    s.contactEmail || '',
+                    s.services?.join('; ') || '',
+                    s.monthlyPatients || '',
+                    s.partnershipInterest,
+                    s.collaborationTypes?.join('; ') || '',
+                    s.currentChallenges || '',
+                    s.studentName,
+                    new Date(s.createdAt).toLocaleDateString()
+                ]);
+                
+                // Create CSV content
+                const csvContent = [headers, ...rows]
+                    .map(row => row.map(field => `"${field}"`).join(','))
+                    .join('\n');
+                
+                // Download CSV
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `mamacare-submissions-${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast('CSV exported successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Export error:', error);
+                showToast('Failed to export CSV', 'error');
+            }
+        }
+
+        async function exportToPDF(submissionId) {
+            try {
+                const submission = await getSubmissionById(submissionId);
+                if (!submission) {
+                    showToast('Submission not found', 'error');
+                    return;
+                }
+                
+                // For this standalone version, we'll create a simple PDF-like export
+                // In a real implementation, you'd use a library like jsPDF
+                
+                const content = `
+                    <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px;">
+                        <h1 style="color: #2563eb; text-align: center;">MamaCare Haven - Facility Report</h1>
+                        
+                        <div style="border: 1px solid #ccc; padding: 20px; margin: 20px 0;">
+                            <h2>Facility Information</h2>
+                            <p><strong>Name:</strong> ${submission.facilityName}</p>
+                            <p><strong>Type:</strong> ${submission.facilityType}</p>
+                            <p><strong>Address:</strong> ${submission.facilityAddress}</p>
+                            <p><strong>GPS Coordinates:</strong> ${submission.gps ? `${submission.gps.lat}, ${submission.gps.lon}` : 'Not captured'}</p>
+                        </div>
+                        
+                        <div style="border: 1px solid #ccc; padding: 20px; margin: 20px 0;">
+                            <h2>Contact Details</h2>
+                            <p><strong>Contact Person:</strong> ${submission.contactName}</p>
+                            <p><strong>Role:</strong> ${submission.contactRole || 'Not specified'}</p>
+                            <p><strong>Phone:</strong> ${submission.contactPhone}</p>
+                            <p><strong>Email:</strong> ${submission.contactEmail || 'Not provided'}</p>
+                            <p><strong>Preferred Language:</strong> ${submission.preferredLanguage || 'Not specified'}</p>
+                        </div>
+                        
+                        <div style="border: 1px solid #ccc; padding: 20px; margin: 20px 0;">
+                            <h2>Services & Capabilities</h2>
+                            <p><strong>Services Offered:</strong> ${submission.services?.join(', ') || 'None selected'}</p>
+                            <p><strong>Other Services:</strong> ${submission.servicesOther || 'None'}</p>
+                            <p><strong>Monthly Patients:</strong> ${submission.monthlyPatients || 'Not specified'}</p>
+                            <p><strong>Telehealth:</strong> ${submission.hasTelehealth ? 'Yes' : 'No'}</p>
+                            <p><strong>EHR System:</strong> ${submission.hasEHR ? 'Yes' : 'No'}</p>
+                            <p><strong>Ultrasound On-site:</strong> ${submission.hasUltrasound ? 'Yes' : 'No'}</p>
+                            <p><strong>Pharmacy On-site:</strong> ${submission.hasPharmacy ? 'Yes' : 'No'}</p>
+                        </div>
+                        
+                        <div style="border: 1px solid #ccc; padding: 20px; margin: 20px 0;">
+                            <h2>Partnership & Collaboration</h2>
+                            <p><strong>Partnership Interest:</strong> ${submission.partnershipInterest}</p>
+                            <p><strong>Collaboration Types:</strong> ${submission.collaborationTypes?.join(', ') || 'None selected'}</p>
+                            <p><strong>Research Participation:</strong> ${submission.researchParticipation ? 'Yes' : 'No'}</p>
+                        </div>
+                        
+                        <div style="border: 1px solid #ccc; padding: 20px; margin: 20px 0;">
+                            <h2>Additional Information</h2>
+                            <p><strong>Current Challenges:</strong> ${submission.currentChallenges || 'None specified'}</p>
+                            <p><strong>Additional Comments:</strong> ${submission.additionalComments || 'None'}</p>
+                            <p><strong>Authorized Signature:</strong> ${submission.authorizedSignature || 'Not provided'}</p>
+                        </div>
+                        
+                        <div style="border: 1px solid #ccc; padding: 20px; margin: 20px 0; background: #f8f9fa;">
+                            <h2>Collection Information</h2>
+                            <p><strong>Collected by:</strong> ${submission.studentName}</p>
+                            <p><strong>Student ID:</strong> ${submission.studentId || 'Not provided'}</p>
+                            <p><strong>Collection Date:</strong> ${new Date(submission.createdAt).toLocaleString()}</p>
+                            <p><strong>Submission ID:</strong> ${submission.id}</p>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 30px; color: #666;">
+                            <p>Generated by MamaCare Haven Field Data Collection Tool</p>
+                            <p>Report generated on ${new Date().toLocaleString()}</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Open in new window for printing
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>MamaCare Facility Report - ${submission.facilityName}</title>
+                        <style>
+                            body { margin: 0; padding: 20px; }
+                            @media print {
+                                body { margin: 0; }
+                                .no-print { display: none; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${content}
+                        <div class="no-print" style="text-align: center; margin-top: 30px;">
+                            <button onclick="window.print()" style="padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer;">Print/Save as PDF</button>
+                            <button onclick="window.close()" style="padding: 10px 20px; background: #6b7280; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">Close</button>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                
+                showToast('PDF report opened in new window', 'success');
+                
+            } catch (error) {
+                console.error('PDF export error:', error);
+                showToast('Failed to generate PDF', 'error');
+            }
+        }
+
+        // Filter functions
+        async function applyFilters() {
+            try {
+                const submissions = await getAllSubmissions();
+                const locationFilter = document.getElementById('filterLocation').value.toLowerCase();
+                const partnershipFilter = document.getElementById('filterPartnership').value;
+                
+                let filtered = submissions;
+                
+                if (locationFilter) {
+                    filtered = filtered.filter(s => 
+                        s.facilityAddress.toLowerCase().includes(locationFilter) ||
+                        s.facilityName.toLowerCase().includes(locationFilter)
+                    );
+                }
+                
+                if (partnershipFilter) {
+                    filtered = filtered.filter(s => s.partnershipInterest === partnershipFilter);
+                }
+                
+                updateSubmissionsTable(filtered);
+                showToast(`Showing ${filtered.length} filtered results`, 'success');
+                
+            } catch (error) {
+                console.error('Filter error:', error);
+                showToast('Failed to apply filters', 'error');
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('filterLocation').value = '';
+            document.getElementById('filterPartnership').value = '';
+            updateDashboard();
+        }
+
+        // Online/offline status
+        function checkOnlineStatus() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                indicator.style.display = 'none';
+            } else {
+                indicator.style.display = 'block';
+                indicator.classList.remove('online-indicator');
+            }
+        }
+
+        function handleOnlineStatusChange() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                indicator.textContent = '🌐 Back online - Data will sync';
+                indicator.classList.add('online-indicator');
+                setTimeout(() => {
+                    indicator.style.display = 'none';
+                }, 3000);
+            } else {
+                indicator.textContent = '📡 Offline Mode - Data will sync when online';
+                indicator.classList.remove('online-indicator');
+                indicator.style.display = 'block';
+            }
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        // CSS for form steps
+        const stepStyles = document.createElement('style');
+        stepStyles.textContent = `
+            .form-step {
+                display: none;
+            }
+            .form-step.active {
+                display: block;
+            }
+            .badge {
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 500;
+            }
+            .badge.success {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+            }
+            .badge.warning {
+                background: rgba(245, 158, 11, 0.1);
+                color: #f59e0b;
+            }
+            .badge.error {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--destructive);
+            }
+        `;
+        document.head.appendChild(stepStyles);
+    </script>
+</body>
+</html>
